@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>توماس ويصا — موقع شخصي</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="container">
+    <div class="brand">
+      <div class="avatar">TW</div>
+      <div>
+        <div class="name" id="name-ar">توماس ويصا</div>
+        <div class="title" id="title-ar">مبرمج — Python • ألعاب 2D/3D • تعليم برمجة للأطفال</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="langToggle">EN</button>
+      <button id="themeToggle">🌙</button>
+      <a id="cvLink" href="cv_tomas_weisa.txt" download>تحميل السيرة الذاتية</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero" id="hero">
+    <h1 id="greeting">أهلًا! أنا <span class="accent">توماس ويصا</span></h1>
+    <p id="summary">مبرمج شغوف ببناء الألعاب وتبسيط المفاهيم للمبتدئين. أنجزت مشاريع تعليمية وأحب تجربة واجهات ممتعة.</p>
+    <div class="cta">
+      <a class="btn" href="mailto:tomaswessa33@gmail.com" id="contactBtn">راسلني</a>
+      <a class="btn outline" href="#projects" id="viewProjectsBtn">مشاريعي</a>
+      <a class="btn whatsapp" href="https://wa.me/201550660061" target="_blank" id="whatsappBtn">تواصل على واتساب</a>
+    </div>
+    <div class="meta">
+      <span>📍 مصر — الصحراء</span>
+      <span>📧 <a href="mailto:tomaswessa33@gmail.com">tomaswessa33@gmail.com</a></span>
+      <span>📱 <a href="https://wa.me/201550660061" target="_blank">01550660061</a></span>
+      <span>🌐 <a href="https://tomas.dev" target="_blank">tomas.dev</a></span>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2>المشاريع</h2>
+    <div class="grid" id="projectsGrid">
+      <article class="card">
+        <h3>Adventure Runner 3D</h3>
+        <p>لعبة مغامرات ثلاثية الأبعاد — نموذج أولي مع فيزياء بسيطة.</p>
+        <p class="tags">Python • Panda3D</p>
+      </article>
+      <article class="card">
+        <h3>Kids Math Lab</h3>
+        <p>تطبيق تمارين حساب للأطفال بواجهة لطيفة وصوتيات.</p>
+        <p class="tags">Python • Tkinter</p>
+      </article>
+      <article class="card">
+        <h3>mBlock Panda Quest</h3>
+        <p>مشروع mBlock لتعليم الفرز والمنطق باستخدام شخصية باندا.</p>
+        <p class="tags">mBlock</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2>تواصل معي</h2>
+    <form id="contactForm">
+      <div class="row"><input type="text" id="name" placeholder="اسمك" required></div>
+      <div class="row"><input type="email" id="email" placeholder="بريدك الإلكتروني" required></div>
+      <div class="row"><textarea id="message" placeholder="رسالتك..." required></textarea></div>
+      <div class="row">
+        <button type="submit" class="btn">إرسال</button>
+        <small class="note">النموذج يفتح عميل البريد لديك ويرضع رسالة جاهزة (بدون خادم).</small>
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer class="container footer">
+  <div>© <span id="year"></span> توماس ويصا — كل الحقوق محفوظة.</div>
+  <div><a href="#top">إلى الأعلى</a> • <a href="mailto:tomaswessa33@gmail.com">tomaswessa33@gmail.com</a> • <a href="https://wa.me/201550660061" target="_blank">واتساب</a></div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
