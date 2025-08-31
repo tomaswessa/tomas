@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WhatsApp Lite</title>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+  <div class="max-w-5xl mx-auto p-4">
+    <div class="bg-white rounded-2xl shadow p-4">
+      <div class="flex items-center justify-between gap-2 border-b pb-3">
+        <h1 class="text-2xl font-bold">واتساب لايت</h1>
+        <div class="flex items-center gap-2">
+          <input id="serverUrl" class="border rounded-xl px-3 py-1" placeholder="ws://localhost:3000">
+          <input id="username" class="border rounded-xl px-3 py-1" placeholder="اسم المستخدم">
+          <button id="connectBtn" class="px-4 py-1 rounded-xl bg-black text-white">اتصال</button>
+        </div>
+      </div>
+
+      <div class="flex gap-4 mt-4">
+        <aside class="w-64 shrink-0">
+          <div class="flex items-center gap-2 mb-2">
+            <input id="roomName" class="border rounded-xl px-3 py-1 w-full" placeholder="اسم الغرفة (مثال: general)">
+            <button id="switchRoom" class="px-3 py-1 rounded-xl bg-gray-900 text-white">دخول</button>
+          </div>
+          <div class="border rounded-xl p-3 h-64 overflow-auto" id="presenceBox">
+            <div class="text-gray-500">المتصلون سيظهرون هنا…</div>
+          </div>
+        </aside>
+
+        <main class="flex-1">
+          <div id="chatBox" class="border rounded-xl p-3 h-96 overflow-auto bg-gray-50">
+            <div class="text-gray-500">سجل المحادثة سيظهر هنا…</div>
+          </div>
+          <div id="typing" class="h-6 text-sm text-gray-500 pt-1"></div>
+          <form id="sendForm" class="mt-2 flex gap-2">
+            <input id="message" class="border rounded-xl px-3 py-2 flex-1" placeholder="اكتب رسالتك…">
+            <button class="px-4 py-2 rounded-xl bg-green-600 text-white">إرسال</button>
+          </form>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let socket = null;
+    let currentRoom = 'general';
+
+    const serverUrl = document.getElementById('serverUrl');
+    const username = document.getElementById('username');
+    const connectBtn = document.getElementById('connectBtn');
+    const chatBox = document.getElementById('chatBox');
+    const sendForm = document.getElementById('sendForm');
+    const messageInput = document.getElementById('message');
+    const typing = document.getElementById('typing');
+    const presenceBox = document.getElementById('presenceBox');
+    const roomName = document.getElementById('roomName');
+    const switchRoom = document.getElementById('switchRoom');
+
+    function addLine(html) {
+      const div = document.createElement('div');
+      div.className = "my-1";
+      div.innerHTML = html;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function fmtTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    }
+
+    connectBtn.addEventListener('click', () => {
+      if (socket) socket.disconnect();
+      const url = (serverUrl.value || 'http://localhost:3000').trim();
+      if (!username.value.trim()) { alert('اكتب اسم المستخدم'); return; }
+      socket = io(url, { transports: ['websocket'] });
+
+      socket.on('connect', () => {
+        socket.emit('join', { username: username.value.trim(), room: currentRoom });
+        addLine('<div class="text-gray-500">✔️ متصل بالسيرفر</div>');
+      });
+
+      socket.on('backlog', (list) => {
+        chatBox.innerHTML = '';
+        list.forEach(m => addLine(`<div class="bg-white rounded-xl px-3 py-2 shadow">
+          <div class="text-xs text-gray-500">${m.user} • ${fmtTime(m.at)}</div>
+          <div class="text-gray-900">${escapeHtml(m.text)}</div>
+        </div>`));
+      });
+
+      socket.on('message', (m) => {
+        addLine(`<div class="bg-white rounded-xl px-3 py-2 shadow">
+          <div class="text-xs text-gray-500">${m.user} • ${fmtTime(m.at)}</div>
+          <div class="text-gray-900">${escapeHtml(m.text)}</div>
+        </div>`);
+      });
+
+      socket.on('system', (s) => {
+        addLine(`<div class="text-center text-xs text-gray-500">${escapeHtml(s.text)} • ${fmtTime(s.at)}</div>`);
+      });
+
+      socket.on('typing', ({user, typing: t}) => {
+        typing.textContent = t ? `${user} يكتب الآن…` : '';
+      });
+
+      socket.on('presence', ({ room, online }) => {
+        currentRoom = room;
+        roomName.value = room;
+        presenceBox.innerHTML = '';
+        const title = document.createElement('div');
+        title.className = 'font-bold mb-2';
+        title.textContent = `المتصلون في ${room}`;
+        presenceBox.appendChild(title);
+        online.forEach(u => {
+          const el = document.createElement('div');
+          el.className = 'flex items-center gap-2 py-1';
+          el.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-500 inline-block"></span> ${escapeHtml(u)}`;
+          presenceBox.appendChild(el);
+        });
+        if (online.length === 0) {
+          presenceBox.innerHTML += '<div class="text-gray-500">لا أحد متصل الآن</div>';
+        }
+      });
+
+      socket.on('disconnect', () => addLine('<div class="text-gray-500">❌ تم قطع الاتصال</div>'));
+      socket.on('error_msg', (t) => addLine(`<div class="text-red-600 text-sm">${escapeHtml(t)}</div>`));
+    });
+
+    sendForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!socket) return;
+      const text = messageInput.value.trim();
+      if (!text) return;
+      socket.emit('message', { room: currentRoom, text });
+      messageInput.value = '';
+      socket.emit('typing', { room: currentRoom, typing: false });
+    });
+
+    let typingTimer = null;
+    messageInput.addEventListener('input', () => {
+      if (!socket) return;
+      socket.emit('typing', { room: currentRoom, typing: true });
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => {
+        socket.emit('typing', { room: currentRoom, typing: false });
+      }, 800);
+    });
+
+    switchRoom.addEventListener('click', () => {
+      if (!socket) return;
+      const to = (roomName.value || 'general').trim();
+      socket.emit('switch_room', { from: currentRoom, to });
+      addLine(`<div class="text-center text-xs text-gray-500">🔁 دخلت غرفة ${escapeHtml(to)}</div>`);
+    });
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+  </script>
+</body>
+</html>
